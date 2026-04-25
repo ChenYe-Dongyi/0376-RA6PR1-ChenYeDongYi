@@ -1,255 +1,189 @@
-# TimeTracker Pro
+# ⏱️ TimeFlow
 
-A full-stack web application for employee time tracking and workforce management built with **native technologies only** (HTML, CSS, JavaScript, PHP, SQLite). No frameworks, no libraries.
+Aplicació web de control horari i gestió de treballadors desenvolupada amb **tecnologies natives** (PHP, SQLite, HTML, CSS, JavaScript). Sense frameworks, sense llibreries externes.
 
-## Features
+Projecte desenvolupat per a l'assignatura **0376 - Implantació d'Aplicacions Web** (curs 2025/2026) amb l'ajuda de l'eina generativa de codi **Cline + Claude**.
 
-### Employee Features
-- **Clock In/Out** - One-click time tracking
-- **Break Management** - Start and end breaks with automatic duration tracking
-- **Work History** - View daily, weekly, and monthly time records
-- **Project Tracking** - Track time spent on different projects
-- **Absence Requests** - Request vacation, sick leave, or personal days
-- **Incident Reports** - Submit corrections for missed clock-ins
+---
 
-### Admin Features
-- **Employee Management** - Add, edit, and deactivate employees
-- **Schedule Management** - Create and assign work schedules
-- **Project Management** - Create projects and assign employees
-- **Reports** - View time summaries and generate reports
-- **Approval Workflow** - Approve/reject absence and incident requests
-- **Dashboard** - Overview of active employees and today's activity
+## 📋 Descripció
 
-## Technology Stack
+TimeFlow permet a una empresa gestionar el fitxatge horari dels seus empleats, el seguiment del temps per projecte i la gestió de recursos humans. El client necessitava una eina ràpida, simple i fiable per a 400 persones — el resultat és un MVP funcional amb tres rols diferenciats.
 
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript
-- **Backend**: PHP 8.0+ (native, no frameworks)
-- **Database**: SQLite (file-based, no server required)
-- **Web Server**: Apache with mod_rewrite (or PHP built-in server)
+---
 
-## Requirements
+## ✨ Funcionalitats per rol
 
-- PHP 8.0 or higher
-- SQLite3 PHP extension
-- Apache web server (or PHP built-in server)
-- Modern web browser (Chrome, Firefox, Safari, Edge)
+### 👤 Empleat
+- Fitxatge d'entrada i sortida amb un sol clic
+- Gestió de descansos (inici i fi)
+- Historial de jornades dels últims 30 dies
+- Seguiment de temps per projecte assignat
 
-## Installation
+### 👑 Admin
+- Tauler en temps real amb l'estat de tots els empleats (treballant / en pausa / absent)
+- Alertes d'incompliment per empleats sense fitxatge en dies laborables
+- Resum d'hores totals per projecte
+- Gestió d'usuaris: crear, editar i eliminar (amb selecció de rol i departament)
+- Gestió de projectes: crear, editar, eliminar i assignar membres
+- Accés al tauler de RRHH
 
-### Option 1: Using PHP Built-in Server (Simplest)
+### 🏢 HR Manager
+- Informe setmanal d'hores per empleat (graella Dl–Dv)
+- Cel·les en taronja si les hores són incompletes, en vermell si no hi ha fitxatge
+- Gestió d'incidències: aprovar o rebutjar sol·licituds de correcció
+- Gestió d'absències: aprovar o rebutjar sol·licituds
 
-1. Clone or download this repository:
+---
+
+## 🗂️ Estructura de fitxers
+
+```
+0376-RA6PR1_Projecte Web_PHP/
+│
+├── .htaccess                        # Configuració Apache — redirigeix tot a /public
+│
+├── public/                          # Arrel web accessible
+│   ├── index.php                    # Router principal + nav per rol
+│   ├── login.php                    # Pàgina de login
+│   ├── dashboard.php                # Tauler de l'empleat (fitxatge + temporitzador)
+│   ├── history.php                  # Historial de jornades (últims 30 dies)
+│   ├── projects.php                 # Seguiment de temps per projecte
+│   ├── admin.php                    # Tauler d'administració
+│   ├── register.php                 # Formulari de creació d'usuaris (admin only)
+│   ├── hr.php                       # Tauler de Recursos Humans
+│   │
+│   ├── api/                         # Endpoints de l'API (JSON)
+│   │   ├── auth.php                 # Login / logout + gestió de sessió
+│   │   ├── time.php                 # Clock-in, clock-out, descansos
+│   │   ├── projects.php             # Seguiment de temps per projecte (empleat)
+│   │   └── admin.php                # Gestió usuaris, projectes, HR, incidents
+│   │
+│   ├── css/
+│   │   └── style.css                # Estils globals (vanilla CSS)
+│   │
+│   └── js/
+│       └── app.js                   # JavaScript auxiliar
+│
+├── src/                             # Codi PHP no accessible des del web
+│   └── config/
+│       ├── database.php             # Connexió PDO SQLite (patró singleton)
+│       └── config.php               # Configuració de l'aplicació
+│
+├── sql/
+│   └── schema.sql                   # Esquema complet de la BD + usuaris de prova
+│
+├── data/
+│   └── database.db                  # Base de dades SQLite (auto-creada)
+│
+├── README.md                        # Aquest fitxer
+├── PROJECT_PLAN.md                  # Pla inicial del projecte (generat amb Cline)
+└── ENVIRONMENT_PLAN.md              # Pla d'entorn inicial (generat amb Cline)
+```
+
+---
+
+## 🗃️ Base de dades
+
+El projecte utilitza **SQLite** (fitxer `data/database.db`). Es crea automàticament en el primer accés.
+
+### Taules
+| Taula | Descripció |
+|-------|------------|
+| `users` | Usuaris del sistema (admin / hr / employee) |
+| `time_entries` | Registres de fitxatge (entrada / sortida) |
+| `breaks` | Descansos associats a cada jornada |
+| `projects` | Projectes de l'empresa |
+| `project_logs` | Temps dedicat per usuari i projecte |
+| `project_assignments` | Assignació d'empleats a projectes |
+| `incidents` | Sol·licituds de correcció horària |
+| `absences` | Sol·licituds d'absència |
+| `schedules` | Horari assignat per empleat |
+
+### Usuaris de prova (inclosos al schema.sql)
+| Rol | Email | Contrasenya |
+|-----|-------|-------------|
+| Admin | admin@example.com | admin123 |
+| Employee | employee@example.com | test123 |
+
+---
+
+## 🚀 Instal·lació i execució
+
+### Opció 1 — Servidor PHP integrat (recomanat per a desenvolupament)
+
 ```bash
-cd /path/to/TimeFlow
+# Des de la carpeta arrel del projecte
+cd public && php -S localhost:8000
 ```
 
-2. Start the PHP development server:
-```bash
-php -S localhost:8080 -t public
-```
+Accedeix a: [http://localhost:8000](http://localhost:8000)
 
-3. Open your browser and navigate to:
-```
-http://localhost:8080
-```
+### Opció 2 — Apache
 
-### Option 2: Using Apache
-
-1. Copy the project files to your web server directory (e.g., `/var/www/html/timetracker`)
-
-2. Ensure Apache has `mod_rewrite` enabled:
+1. Copia el projecte a `/var/www/html/timeflow`
+2. Activa `mod_rewrite`:
 ```bash
 sudo a2enmod rewrite
 sudo systemctl restart apache2
 ```
-
-3. Make sure the `data/` directory is writable:
+3. Assegura't que `data/` té permisos d'escriptura:
 ```bash
 chmod 755 data/
 ```
-
-4. Access the application at:
-```
-http://localhost/timetracker
-```
-
-### Option 3: Using Docker
-
-1. Create a `docker-compose.yml` file in the project root:
-```yaml
-version: '3.8'
-services:
-  web:
-    image: php:8.2-apache
-    ports:
-      - "8080:80"
-    volumes:
-      - .:/var/www/html
-    working_dir: /var/www/html
-```
-
-2. Start the container:
-```bash
-docker-compose up -d
-```
-
-3. Access the application at:
-```
-http://localhost:8080
-```
-
-## Default Credentials
-
-After first run, the database is automatically initialized with demo accounts:
-
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | admin@company.com | admin123 |
-| Employee | john@company.com | employee123 |
-| Employee | jane@company.com | employee123 |
-| Employee | bob@company.com | employee123 |
-
-## Project Structure
-
-```
-TimeFlow/
-├── public/                    # Web-accessible files
-│   ├── index.php             # Main entry point
-│   ├── login.php             # Login page
-│   ├── dashboard.php         # Employee dashboard
-│   ├── admin.php             # Admin dashboard
-│   ├── projects.php          # Project tracking
-│   ├── absences.php          # Absence management
-│   ├── incidents.php         # Incident management
-│   ├── api/                  # API endpoints
-│   │   ├── auth.php          # Authentication
-│   │   ├── time.php          # Time tracking
-│   │   └── ...
-│   ├── css/
-│   │   └── style.css         # Main stylesheet
-│   └── js/                   # JavaScript files
-│
-├── src/                      # PHP source code
-│   ├── config/
-│   │   ├── config.php        # Application configuration
-│   │   └── database.php      # Database connection
-│   ├── models/
-│   │   ├── User.php          # User model
-│   │   ├── TimeEntry.php     # Time entry model
-│   │   ├── BreakTime.php     # Break model
-│   │   └── ...
-│   ├── api/                  # API endpoints
-│   └── helpers/              # Helper functions
-│
-├── sql/                      # Database scripts
-│   ├── schema.sql            # Database structure
-│   └── seed.sql              # Sample data
-│
-├── data/                     # SQLite database (auto-created)
-├── .htaccess                 # Apache configuration
-├── README.md                 # This file
-└── PROJECT_PLAN.md           # Detailed project plan
-```
-
-## Database
-
-The application uses SQLite as its database. The database file is automatically created at `data/timetracker.db` on first run.
-
-### Database Schema
-
-The system includes the following tables:
-- `users` - Employee and admin accounts
-- `roles` - User roles (employee, admin)
-- `schedules` - Work schedules
-- `time_entries` - Clock-in/out records
-- `breaks` - Break tracking
-- `projects` - Project information
-- `project_assignments` - Employee-project assignments
-- `project_time_logs` - Project time tracking
-- `incidents` - Time correction requests
-- `absences` - Absence requests
-- `absence_types` - Types of absences (vacation, sick, etc.)
-- `holidays` - Company holidays
-
-## API Endpoints
-
-### Authentication
-- `POST /src/api/auth.php` - Login/logout
-- `GET /src/api/auth.php` - Check auth status
-
-### Time Tracking
-- `POST /src/api/time.php` - Clock in/out, start/end break
-- `GET /src/api/time.php?action=status` - Get current status
-- `GET /src/api/time.php?action=today` - Get today's data
-- `GET /src/api/time.php?action=history` - Get time history
-- `GET /src/api/time.php?action=summary` - Get time summary
-
-## Configuration
-
-Edit `src/config/config.php` to customize:
-- Application name and URL
-- Session settings
-- Time zone
-- Database path
-- Error reporting
-
-## Security Features
-
-- Password hashing with PHP's `password_hash()`
-- CSRF token protection
-- SQL injection prevention with prepared statements
-- XSS protection with output escaping
-- Session-based authentication
-- Role-based access control
-
-## Browser Support
-
-- Chrome 80+
-- Firefox 75+
-- Safari 13+
-- Edge 80+
-
-## Troubleshooting
-
-### Database not created
-Ensure the `data/` directory exists and is writable:
-```bash
-mkdir data
-chmod 755 data
-```
-
-### Permission denied errors
-Make sure the web server can write to the data directory:
-```bash
-# For Apache
-sudo chown -R www-data:www-data data/
-
-# For Nginx
-sudo chown -R www-data:www-data data/
-```
-
-### API calls failing
-Check that your web server supports PHP and that the SQLite extension is enabled:
-```bash
-php -m | grep sqlite3
-```
-
-### "Page not found" errors
-Ensure `mod_rewrite` is enabled in Apache and `.htaccess` files are allowed:
-```apache
-<Directory /var/www/html>
-    AllowOverride All
-</Directory>
-```
-
-## License
-
-This project is open source and available for educational and commercial use.
-
-## Support
-
-For issues, questions, or contributions, please refer to the project documentation or create an issue in the project repository.
+4. Accedeix a: `http://localhost/timeflow/public`
 
 ---
 
-Built with ❤️ using native PHP, HTML, CSS, and JavaScript.
+## 🔒 Seguretat implementada
+
+- Contrasenyes xifrades amb `password_hash()` (bcrypt, `PASSWORD_DEFAULT`)
+- Verificació amb `password_verify()` — mai es guarda ni es compara la contrasenya en text pla
+- Totes les consultes SQL usen **prepared statements** per evitar injeccions SQL
+- Sortida HTML escapada amb `htmlspecialchars()` per evitar XSS
+- Autenticació basada en **sessions PHP** (`$_SESSION`)
+- Control d'accés per rol en cada ruta i endpoint
+- Bloc `try-catch` a la connexió PDO per evitar exposar credencials en pantalla
+
+---
+
+## 🛠️ Stack tecnològic
+
+| Capa | Tecnologia |
+|------|------------|
+| Backend | PHP 8.1+ natiu (sense frameworks) |
+| Base de dades | SQLite 3 via PDO |
+| Frontend | HTML5 + CSS3 + JavaScript vanilla |
+| Servidor | PHP built-in server / Apache |
+
+---
+
+## 📜 Historial de commits
+
+```
+766bba5  merge: MVP complet de TimeFlow des de la branca dev
+2b8cccf  feat: rol HR i panell de recursos humans
+3084cf8  feat: panell d'administracio i gestio d'usuaris i projectes
+0d9d754  feat: historial de jornades i seguiment de temps per projecte
+14746a5  feat: API de fitxatge i gestio de descansos
+fe315bf  feat: sistema d'autenticacio i tauler de l'empleat
+98fd319  feat: estructura base del projecte, esquema de BD i enrutament
+13dc02d  first commit
+```
+
+Desenvolupat en branca `dev` i mergenat a `main` un cop verificat el funcionament de cada iteració.
+
+---
+
+## 📁 Documents de planificació (Cline)
+
+Els fitxers `PROJECT_PLAN.md` i `ENVIRONMENT_PLAN.md` contenen el pla inicial generat amb **Cline** abans de començar el desenvolupament. Representen el punt de partida del projecte i mostren com ha evolucionat l'aplicació a través de les iteracions amb IA generativa.
+
+---
+
+## 📚 Context acadèmic
+
+- **Mòdul**: 0376 — Implantació d'Aplicacions Web
+- **Resultat d'aprenentatge**: RA6 — Genera documents web amb accés a bases de dades
+- **Eina de desenvolupament**: Cline (extensió VS Code) + Claude Sonnet
+- **Curs**: 2025/2026 · Institut de Logística de Barcelona
